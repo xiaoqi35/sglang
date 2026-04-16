@@ -2645,6 +2645,9 @@ class ModelOptModelLoader(DefaultModelLoader):
         quantized_ckpt_restore_path: str | None = None,
         quantized_ckpt_save_path: str | None = None,
         export_path: str | None = None,
+        calib_dataset_path: str | None = None,
+        calib_num_samples: int = 512,
+        calib_batch_size: int = 36,
     ) -> None:
         """
         Set up ModelOpt quantization for the given model.

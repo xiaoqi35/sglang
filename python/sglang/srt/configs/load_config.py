@@ -90,6 +90,11 @@ class LoadConfig:
     modelopt_checkpoint_restore_path: Optional[str] = None
     modelopt_checkpoint_save_path: Optional[str] = None
     modelopt_export_path: Optional[str] = None
+    
+    # ModelOpt calibration dataset options
+    calib_dataset_path: Optional[str] = None  # Path to local calibration dataset
+    calib_num_samples: int = 512  # Number of samples for calibration
+    calib_batch_size: int = 36  # Batch size for calibration
 
     # ModelOpt configuration object
     modelopt_config: Optional[ModelOptConfig] = None
@@ -122,6 +127,9 @@ class LoadConfig:
                 checkpoint_restore_path=self.modelopt_checkpoint_restore_path,
                 checkpoint_save_path=self.modelopt_checkpoint_save_path,
                 export_path=self.modelopt_export_path,
+                calib_dataset_path=self.calib_dataset_path,
+                calib_num_samples=self.calib_num_samples,
+                calib_batch_size=self.calib_batch_size,
             )
 
     def _verify_load_format(self) -> None:

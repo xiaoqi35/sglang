@@ -81,6 +81,9 @@ def quantize_and_export_model(
     quantization_method: str = "modelopt_fp8",
     checkpoint_save_path: Optional[str] = None,
     device: str = "cuda",
+    calib_dataset_path: Optional[str] = None,
+    calib_num_samples: int = 512,
+    calib_batch_size: int = 36,
 ) -> None:
     """
     Quantize a model with ModelOpt and export it for SGLang deployment.
@@ -91,6 +94,11 @@ def quantize_and_export_model(
         quantization_method: Quantization method ("modelopt_fp8" or "modelopt_fp4")
         checkpoint_save_path: Optional path to save ModelOpt checkpoint
         device: Device to use for quantization
+        calib_dataset_path: Optional path to local calibration dataset directory.
+                           If not provided, downloads cnn_dailymail from internet.
+                           Expected format: directory containing 'test' subfolder with .txt files
+        calib_num_samples: Number of samples to use for calibration (default: 512)
+        calib_batch_size: Batch size for calibration (default: 36)
     """
     print("🚀 Starting ModelOpt quantization and export workflow")
     print(f"📥 Input model: {model_path}")
@@ -128,6 +136,9 @@ def quantize_and_export_model(
     load_config = LoadConfig(
         modelopt_checkpoint_save_path=checkpoint_save_path,
         modelopt_export_path=export_dir,
+        calib_dataset_path=calib_dataset_path,
+        calib_num_samples=calib_num_samples,
+        calib_batch_size=calib_batch_size,
     )
     device_config = DeviceConfig(device=device)
 
@@ -263,6 +274,24 @@ Examples:
     quantize_parser.add_argument(
         "--device", default="cuda", help="Device to use for quantization"
     )
+    quantize_parser.add_argument(
+        "--calib-dataset-path",
+        type=str,
+        default=None,
+        help="Path to local calibration dataset directory. If not provided, downloads cnn_dailymail from internet. Expected format: directory containing 'test' subfolder with .txt files",
+    )
+    quantize_parser.add_argument(
+        "--calib-num-samples",
+        type=int,
+        default=512,
+        help="Number of samples to use for calibration (default: 512)",
+    )
+    quantize_parser.add_argument(
+        "--calib-batch-size",
+        type=int,
+        default=36,
+        help="Batch size for calibration (default: 36)",
+    )
 
     # TODO: Quantize-and-serve command removed due to compatibility issues
     # Use the separate quantize-then-deploy workflow instead
@@ -288,6 +317,9 @@ Examples:
             quantization_method=args.quantization_method,
             checkpoint_save_path=args.checkpoint_save_path,
             device=args.device,
+            calib_dataset_path=args.calib_dataset_path,
+            calib_num_samples=args.calib_num_samples,
+            calib_batch_size=args.calib_batch_size,
         )
     elif args.command == "deploy":
         deploy_exported_model(
